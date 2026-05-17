@@ -168,13 +168,23 @@
   #define CWISS_THREAD_LOCAL __thread
 #endif
 
+/// `CWISS_LIKELY` and `CWISS_UNLIKELY` provide a prediction hint to the
+/// compiler to encourage branches to be scheduled in a particular way.
+#if CWISS_HAVE_CLANG_BUILTIN(__builtin_expect) || CWISS_IS_GCC
+  #define CWISS_LIKELY(cond_) (__builtin_expect(false || (cond_), true))
+  #define CWISS_UNLIKELY(cond_) (__builtin_expect(false || (cond_), false))
+#else
+  #define CWISS_LIKELY(cond_) (cond_)
+  #define CWISS_UNLIKELY(cond_) (cond_)
+#endif
+
 /// `CWISS_CHECK` will evaluate `cond_` and, if false, print an error and crash
 /// the program.
 ///
 /// This is like `assert()` but unconditional.
 #define CWISS_CHECK(cond_, ...)                                           \
   do {                                                                    \
-    if (cond_) break;                                                     \
+    if (CWISS_LIKELY(cond_)) break;                                                     \
     fprintf(stderr, "CWISS_CHECK failed at %s:%d\n", __FILE__, __LINE__); \
     fprintf(stderr, __VA_ARGS__);                                         \
     fprintf(stderr, "\n");                                                \
@@ -187,16 +197,6 @@
   #define CWISS_DCHECK(cond_, ...) ((void)0)
 #else
   #define CWISS_DCHECK CWISS_CHECK
-#endif
-
-/// `CWISS_LIKELY` and `CWISS_UNLIKELY` provide a prediction hint to the
-/// compiler to encourage branches to be scheduled in a particular way.
-#if CWISS_HAVE_CLANG_BUILTIN(__builtin_expect) || CWISS_IS_GCC
-  #define CWISS_LIKELY(cond_) (__builtin_expect(false || (cond_), true))
-  #define CWISS_UNLIKELY(cond_) (__builtin_expect(false || (cond_), false))
-#else
-  #define CWISS_LIKELY(cond_) (cond_)
-  #define CWISS_UNLIKELY(cond_) (cond_)
 #endif
 
 /// `CWISS_INLINE_ALWAYS` informs the compiler that it should try really hard
