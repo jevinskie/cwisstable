@@ -51,6 +51,7 @@ static inline size_t kCStrPolicy_hash(const void* val) {
   size_t len = strlen(str);
   CWISS_FxHash_State state = 0;
   CWISS_FxHash_Write(&state, str, len);
+  CWISS_FxHash_Finish(&state);
   return state;
 }
 static inline bool kCStrPolicy_eq(const void* a, const void* b) {

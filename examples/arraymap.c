@@ -115,6 +115,7 @@ static inline size_t kIntArrayPolicy_hash(const void* val) {
   CWISS_FxHash_State state = 0;
   CWISS_FxHash_Write(&state, &arr->len, sizeof(arr->len));
   CWISS_FxHash_Write(&state, arr->ptr, arr->len * sizeof(int));
+  CWISS_FxHash_Finish(&state);
   return state;
 }
 static inline bool kIntArrayPolicy_eq(const void* a, const void* b) {
@@ -136,6 +137,7 @@ static inline size_t MyArrayMap_IntView_hash(const IntView* self) {
   CWISS_FxHash_State state = 0;
   CWISS_FxHash_Write(&state, &self->len, sizeof(self->len));
   CWISS_FxHash_Write(&state, self->ptr, self->len * sizeof(int));
+  CWISS_FxHash_Finish(&state);
   return state;
 }
 
